@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OficinaPRO — Gestão Financeira</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: rgba(255,255,255,0.07);
+    --green: #00e676;
+    --green-dim: #00e67620;
+    --green-glow: 0 0 24px #00e67640;
+    --yellow: #ffd740;
+    --red: #ff5252;
+    --blue: #448aff;
+    --text: #f0f2f8;
+    --muted: #6b7694;
+    --muted2: #9ba3c4;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SHELL ── */
+  .shell {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 72px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .logo-mark {
+    width: 40px; height: 40px;
+    background: var(--green);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: #000;
+    margin-bottom: 24px;
+    box-shadow: var(--green-glow);
+  }
+
+  .nav-item {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all .2s;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--green-dim); color: var(--green); }
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: -1px;
+    width: 3px; height: 24px;
+    background: var(--green);
+    border-radius: 0 3px 3px 0;
+  }
+  .nav-item svg { width: 20px; height: 20px; }
+
+  .sidebar-bottom { margin-top: auto; }
+
+  /* ── MAIN ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 28px 0;
+    flex-shrink: 0;
+  }
+
+  .topbar-left h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--text);
+  }
+  .topbar-left p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .month-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 24px; padding: 7px 14px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--muted2);
+  }
+  .month-pill span { color: var(--text); font-weight: 600; }
+
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #00e676, #00897b);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: #000;
+  }
+
+  /* ── CONTENT ── */
+  .content { padding: 20px 28px 40px; }
+
+  /* ── HEALTH BAR ── */
+  .health-bar {
+    display: flex; align-items: center; gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .health-bar::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #00e67608 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .health-status {
+    display: flex; align-items: center; gap: 14px;
+    flex: 1;
+  }
+  .health-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .7; transform: scale(1.2); }
+  }
+  .health-label { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+  .health-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .health-meta {
+    display: flex; gap: 32px;
+  }
+  .health-meta-item { text-align: center; }
+  .health-meta-item .val {
+    font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700;
+  }
+  .health-meta-item .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .green { color: var(--green); }
+  .yellow { color: var(--yellow); }
+  .red { color: var(--red); }
+  .blue { color: var(--blue); }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s, transform .15s;
+  }
+  .kpi-card:hover { border-color: rgba(255,255,255,0.14); transform: translateY(-2px); }
+
+  .kpi-card .accent-line {
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .kpi-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px; font-size: 15px;
+  }
+
+  .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 6px; }
+  .kpi-value { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; }
+  .kpi-delta { display: flex; align-items: center; gap: 4px; font-size: 12px; margin-top: 6px; color: var(--muted); }
+  .kpi-delta .up { color: var(--green); }
+  .kpi-delta .dn { color: var(--red); }
+
+  /* ── ROW 2 ── */
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  /* ── BREAKEVEN CARD ── */
+  .be-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700;
+    color: var(--text); margin-bottom: 4px;
+  }
+  .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+  .be-progress-wrap {
+    margin-bottom: 20px;
+  }
+  .be-bar-bg {
+    height: 10px; border-radius: 99px;
+    background: var(--surface2);
+    overflow: hidden;
+    position: relative;
+  }
+  .be-bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #00897b, #00e676);
+    width: 87%;
+    position: relative;
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+  }
+  .be-bar-fill::after {
+    content: '';
+    position: absolute; right: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+  .be-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted); margin-top: 8px;
+  }
+
+  .be-numbers {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .be-num { background: var(--surface2); border-radius: var(--radius-sm); padding: 14px; }
+  .be-num-val { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+  .be-num-lbl { font-size: 10px; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: .5px; }
+
+  .be-alert {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,215,64,.07);
+    border: 1px solid rgba(255,215,64,.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-top: 16px;
+    font-size: 12px; color: var(--yellow);
+  }
+
+  /* ── CASH FLOW CHART ── */
+  .cf-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .cf-legend {
+    display: flex; gap: 16px; margin-bottom: 16px;
+    font-size: 12px; color: var(--muted);
+  }
+  .cf-legend span { display: flex; align-items: center; gap: 6px; }
+  .cf-legend i {
+    display: inline-block;
+    width: 10px; height: 10px; border-radius: 3px;
+  }
+
+  .mini-chart {
+    height: 120px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .bar-group { display: flex; gap: 3px; align-items: flex-end; flex: 1; }
+  .bar {
+    flex: 1; border-radius: 4px 4px 0 0;
+    transition: opacity .2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .bar:hover { opacity: .8; }
+  .bar-in { background: var(--green); }
+  .bar-out { background: rgba(255,82,82,.7); }
+
+  .cf-months {
+    display: flex; gap: 6px; margin-top: 8px;
+    font-size: 10px; color: var(--muted); text-align: center;
+  }
+  .cf-months span { flex: 1; }
+
+  /* ── CASH FLOW LIST ── */
+  .cf-right {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 0;
+  }
+
+  .cf-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cf-item:last-child { border-bottom: none; }
+
+  .cf-item-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .cf-item-info { flex: 1; }
+  .cf-item-name { font-size: 13px; font-weight: 500; }
+  .cf-item-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .cf-item-val { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+
+  /* ── ROW 3 ── */
+  .row3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  /* ── COMPETÊNCIA CARD ── */
+  .comp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .comp-tabs {
+    display: flex; gap: 0;
+    background: var(--surface2); border-radius: 8px;
+    padding: 3px; margin-bottom: 20px;
+  }
+  .comp-tab {
+    flex: 1; text-align: center; padding: 7px 12px;
+    font-size: 12px; font-weight: 600; border-radius: 6px;
+    cursor: pointer; color: var(--muted); transition: all .2s;
+  }
+  .comp-tab.active { background: var(--surface); color: var(--text); }
+
+  .comp-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-row-label { display: flex; align-items: center; gap: 8px; color: var(--muted2); }
+  .comp-row-label .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .comp-row-val { font-weight: 600; font-family: 'Syne', sans-serif; font-size: 14px; }
+
+  /* ── D+30/60/90 ── */
+  .horizon-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .horizon-list { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+
+  .horizon-item {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+
+  .horizon-label {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    width: 40px; flex-shrink: 0;
+  }
+
+  .horizon-bar-wrap { flex: 1; }
+  .horizon-desc { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .horizon-bar-bg {
+    height: 6px; border-radius: 99px; background: var(--bg); overflow: hidden;
+  }
+  .horizon-bar-fill {
+    height: 100%; border-radius: 99px;
+  }
+
+  .horizon-val {
+    text-align: right; flex-shrink: 0; width: 80px;
+  }
+  .horizon-val .amount { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+  .horizon-val .type { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed; bottom: 28px; right: 28px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: var(--green-glow);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #000;
+    transition: transform .2s;
+    z-index: 99;
+  }
+  .fab:hover { transform: scale(1.1); }
+  .fab svg { width: 22px; height: 22px; }
+
+  /* ── SCREEN NAV ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* TABS */
+  .screen-tabs {
+    display: flex; gap: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+  }
+  .stab {
+    padding: 14px 18px; font-size: 13px; font-weight: 600;
+    color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all .2s;
+  }
+  .stab.active { color: var(--green); border-color: var(--green); }
+
+  /* BE SCREEN */
+  .be-full { padding: 24px 28px; }
+  .be-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  .input-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
+  .input-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .input-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+  .input-val input { background: none; border: none; outline: none; font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); width: 100%; }
+
+  .be-result-box {
+    background: linear-gradient(135deg, #00e67610, #00897b10);
+    border: 1px solid rgba(0,230,118,.2);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .be-result-label { font-size: 13px; color: var(--muted2); margin-bottom: 4px; }
+  .be-result-val { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; color: var(--green); }
+
+  .be-breakdown {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+  }
+  .be-bb-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 12px; text-align: center;
+  }
+  .be-bb-val { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .be-bb-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+
+  /* CASH FLOW SCREEN */
+  .cf-full { padding: 24px 28px; }
+  .cf-timeline { display: flex; flex-direction: column; gap: 10px; }
+  .cf-tl-item {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 18px;
+    cursor: pointer; transition: border-color .2s;
+  }
+  .cf-tl-item:hover { border-color: rgba(255,255,255,.14); }
+  .cf-tl-date { width: 56px; text-align: center; flex-shrink: 0; }
+  .cf-tl-date .day { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+  .cf-tl-date .mon { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .cf-tl-divider { width: 1px; height: 40px; background: var(--border); flex-shrink: 0; }
+  .cf-tl-info { flex: 1; }
+  .cf-tl-name { font-size: 14px; font-weight: 500; }
+  .cf-tl-cat { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cf-tl-badge {
+    font-size: 10px; padding: 3px 8px; border-radius: 99px;
+    font-weight: 600;
+  }
+  .badge-in { background: rgba(0,230,118,.12); color: var(--green); }
+  .badge-out { background: rgba(255,82,82,.12); color: var(--red); }
+
+  .cf-tl-amount { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+
+  /* transitions */
+  .content { animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-mark">O</div>
+
+    <div class="nav-item active" onclick="showScreen('dashboard')" title="Dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    </div>
+
+    <div class="nav-item" onclick="showScreen('breakeven')" title="Ponto de Equilíbrio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 20V4M4 12h16"/><circle cx="12" cy="12" r="3"/>
+      </svg>
+    </div>
+
+    <div class="nav-item" onclick="showScreen('cashflow')" title="Fluxo de Caixa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+
+    <div class="nav-item" title="Precificação" style="opacity:.35">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+
+    <div class="nav-item" title="Relatórios" style="opacity:.35">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>
+      </svg>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="nav-item" title="Configurações" style="opacity:.35">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ═══════ SCREEN: DASHBOARD ═══════ -->
+    <div id="screen-dashboard" class="screen active">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1>Olá, Oficina Renovacar 👋</h1>
+          <p>Quarta-feira, 06 de Maio · Aqui está o resumo do seu mês</p>
+        </div>
+        <div class="topbar-right">
+          <div class="month-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Maio 2025</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="avatar">R</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- Health bar -->
+        <div class="health-bar">
+          <div class="health-status">
+            <div class="health-dot"></div>
+            <div>
+              <div class="health-label green">Negócio no Azul ✓</div>
+              <div class="health-sub">Sua geração de caixa está em 16,4% — dentro da faixa saudável</div>
+            </div>
+          </div>
+          <div class="health-meta">
+            <div class="health-meta-item">
+              <div class="val green">87%</div>
+              <div class="lbl">Ponto de equilíbrio</div>
+            </div>
+            <div class="health-meta-item">
+              <div class="val yellow">D+38</div>
+              <div class="lbl">Próximo descasamento</div>
+            </div>
+            <div class="health-meta-item">
+              <div class="val blue">R$ 8.253</div>
+              <div class="lbl">Resultado do mês</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="accent-line" style="background: var(--green)"></div>
+            <div class="kpi-icon" style="background:rgba(0,230,118,.12)">💰</div>
+            <div class="kpi-label">Entradas no Caixa</div>
+            <div class="kpi-value green">R$ 142.175</div>
+            <div class="kpi-delta">
+              <span class="up">↑ 8,2%</span> vs mês anterior
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="accent-line" style="background: var(--red)"></div>
+            <div class="kpi-icon" style="background:rgba(255,82,82,.12)">📤</div>
+            <div class="kpi-label">Total de Saídas</div>
+            <div class="kpi-value red">R$ 133.922</div>
+            <div class="kpi-delta">
+              <span class="dn">↑ 3,1%</span> vs mês anterior
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="accent-line" style="background: var(--blue)"></div>
+            <div class="kpi-icon" style="background:rgba(68,138,255,.12)">📊</div>
+            <div class="kpi-label">Lucro Real (Caixa)</div>
+            <div class="kpi-value blue">R$ 8.253</div>
+            <div class="kpi-delta">
+              Margem: <span class="up">&nbsp;5,8%</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="accent-line" style="background: var(--yellow)"></div>
+            <div class="kpi-icon" style="background:rgba(255,215,64,.12)">⚡</div>
+            <div class="kpi-label">Geração de Caixa</div>
+            <div class="kpi-value yellow">16,4%</div>
+            <div class="kpi-delta">Meta: <span style="color:var(--muted2)">&nbsp;15–30%</span></div>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="row2">
+          <!-- Breakeven progress -->
+          <div class="be-card">
+            <div class="card-title">Ponto de Equilíbrio do Mês</div>
+            <div class="card-sub">Quanto do seu ponto de equilíbrio você já atingiu</div>
+
+            <div class="be-progress-wrap">
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <span style="font-size:12px; color:var(--muted2)">Progresso</span>
+                <span style="font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--green)">87%</span>
+              </div>
+              <div class="be-bar-bg"><div class="be-bar-fill"></div></div>
+              <div class="be-labels">
+                <span>R$ 0</span>
+                <span style="color:var(--yellow)">▼ Você está aqui</span>
+                <span>Meta: R$ 125.000</span>
+              </div>
+            </div>
+
+            <div class="be-numbers">
+              <div class="be-num">
+                <div class="be-num-val green">R$ 125k</div>
+                <div class="be-num-lbl">Ponto de equilíbrio</div>
+              </div>
+              <div class="be-num">
+                <div class="be-num-val">R$ 108,7k</div>
+                <div class="be-num-lbl">Já faturado</div>
+              </div>
+              <div class="be-num">
+                <div class="be-num-val yellow">R$ 16,3k</div>
+                <div class="be-num-lbl">Falta para cobrir custos</div>
+              </div>
+            </div>
+
+            <div class="be-alert">
+              ⚠️ Faltam R$ 16.300 para cobrir todos os seus custos. Você tem 12 dias úteis restantes no mês.
+            </div>
+          </div>
+
+          <!-- Cash flow recent -->
+          <div class="cf-right">
+            <div class="card-title">Últimos Lançamentos</div>
+            <div class="card-sub">Movimentações recentes</div>
+
+            <div class="cf-item">
+              <div class="cf-item-icon" style="background:rgba(0,230,118,.12)">🔧</div>
+              <div class="cf-item-info">
+                <div class="cf-item-name">Serviço — Troca de câmbio</div>
+                <div class="cf-item-date">Hoje · À vista</div>
+              </div>
+              <div class="cf-item-val green">+R$ 2.800</div>
+            </div>
+
+            <div class="cf-item">
+              <div class="cf-item-icon" style="background:rgba(255,82,82,.12)">🏢</div>
+              <div class="cf-item-info">
+                <div class="cf-item-name">Aluguel — Maio</div>
+                <div class="cf-item-date">05 Mai · Fixo</div>
+              </div>
+              <div class="cf-item-val red">−R$ 3.000</div>
+            </div>
+
+            <div class="cf-item">
+              <div class="cf-item-icon" style="background:rgba(0,230,118,.12)">🚗</div>
+              <div class="cf-item-info">
+                <div class="cf-item-name">Revisão + Peças — Ford Ka</div>
+                <div class="cf-item-date">04 Mai · Cartão D+30</div>
+              </div>
+              <div class="cf-item-val" style="color:var(--muted2)">R$ 890 →Jun</div>
+            </div>
+
+            <div class="cf-item">
+              <div class="cf-item-icon" style="background:rgba(255,82,82,.12)">🔩</div>
+              <div class="cf-item-info">
+                <div class="cf-item-name">Fornecedor — AutoPeças Sul</div>
+                <div class="cf-item-date">03 Mai · Vence 02 Jun</div>
+              </div>
+              <div class="cf-item-val red">−R$ 4.200</div>
+            </div>
+
+            <div class="cf-item">
+              <div class="cf-item-icon" style="background:rgba(0,230,118,.12)">💵</div>
+              <div class="cf-item-info">
+                <div class="cf-item-name">Serviço — Suspensão + alinhamento</div>
+                <div class="cf-item-date">02 Mai · Pix</div>
+              </div>
+              <div class="cf-item-val green">+R$ 1.450</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="row3">
+          <!-- Competência de caixa vs faturamento -->
+          <div class="comp-card">
+            <div class="card-title">Competência: Caixa vs. Faturamento</div>
+            <div class="card-sub">A diferença entre o que você vendeu e o que entrou de verdade</div>
+            <div class="comp-tabs">
+              <div class="comp-tab active">Caixa (Real)</div>
+              <div class="comp-tab">Faturamento</div>
+            </div>
+            <div class="comp-row">
+              <div class="comp-row-label"><div class="dot" style="background:var(--green)"></div>Total recebido</div>
+              <div class="comp-row-val green">R$ 142.175</div>
+            </div>
+            <div class="comp-row">
+              <div class="comp-row-label"><div class="dot" style="background:var(--red)"></div>Impostos pagos</div>
+              <div class="comp-row-val red">−R$ 810</div>
+            </div>
+            <div class="comp-row">
+              <div class="comp-row-label"><div class="dot" style="background:var(--red)"></div>Taxa de cartão</div>
+              <div class="comp-row-val red">−R$ 7.938</div>
+            </div>
+            <div class="comp-row">
+              <div class="comp-row-label"><div class="dot" style="background:var(--red)"></div>Despesas fixas</div>
+              <div class="comp-row-val red">−R$ 74.076</div>
+            </div>
+            <div class="comp-row">
+              <div class="comp-row-label"><div class="dot" style="background:var(--red)"></div>Despesas variáveis</div>
+              <div class="comp-row-val red">−R$ 51.098</div>
+            </div>
+            <div class="comp-row" style="border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px;">
+              <div class="comp-row-label" style="color:var(--text); font-weight:600">✓ Geração de caixa efetiva</div>
+              <div class="comp-row-val green">R$ 8.253</div>
+            </div>
+          </div>
+
+          <!-- Horizonte D+30/60/90 -->
+          <div class="horizon-card">
+            <div class="card-title">Horizonte de Caixa</div>
+            <div class="card-sub">Previsão de entradas e saídas — próximos 90 dias</div>
+
+            <div class="horizon-list">
+              <div class="horizon-item">
+                <div class="horizon-label green">D+30</div>
+                <div class="horizon-bar-wrap">
+                  <div class="horizon-desc">Maio — Cartões + cobranças previstas</div>
+                  <div class="horizon-bar-bg">
+                    <div class="horizon-bar-fill" style="width:78%; background: var(--green)"></div>
+                  </div>
+                </div>
+                <div class="horizon-val">
+                  <div class="amount green">+R$ 28,4k</div>
+                  <div class="type">a receber</div>
+                </div>
+              </div>
+
+              <div class="horizon-item">
+                <div class="horizon-label yellow">D+60</div>
+                <div class="horizon-bar-wrap">
+                  <div class="horizon-desc">Junho — Parcelamentos + fornecedores</div>
+                  <div class="horizon-bar-bg">
+                    <div class="horizon-bar-fill" style="width:55%; background: var(--yellow)"></div>
+                  </div>
+                </div>
+                <div class="horizon-val">
+                  <div class="amount yellow">−R$ 18,2k</div>
+                  <div class="type">a pagar</div>
+                </div>
+              </div>
+
+              <div class="horizon-item">
+                <div class="horizon-label" style="color:var(--muted2)">D+90</div>
+                <div class="horizon-bar-wrap">
+                  <div class="horizon-desc">Julho — Projeção de saldo</div>
+                  <div class="horizon-bar-bg">
+                    <div class="horizon-bar-fill" style="width:40%; background: var(--blue)"></div>
+                  </div>
+                </div>
+                <div class="horizon-val">
+                  <div class="amount blue">+R$ 10,2k</div>
+                  <div class="type">saldo projetado</div>
+                </div>
+              </div>
+
+              <div style="background:rgba(255,82,82,.07); border:1px solid rgba(255,82,82,.2); border-radius:10px; padding:12px 14px; font-size:12px; color:var(--red); display:flex; gap:8px; align-items:center;">
+                🔴 <strong>Atenção:</strong> Em D+38 você tem R$ 12.800 saindo (fornecedores) antes de receber o cartão de junho. Reserve agora.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ SCREEN: BREAKEVEN ═══════ -->
+    <div id="screen-breakeven" class="screen">
+      <div class="topbar" style="padding-bottom:0">
+        <div class="topbar-left">
+          <h1>Ponto de Equilíbrio</h1>
+          <p>Descubra quanto você precisa faturar para não ter prejuízo</p>
+        </div>
+      </div>
+
+      <div class="screen-tabs">
+        <div class="stab active">Calculadora</div>
+        <div class="stab" style="opacity:.4">Histórico</div>
+        <div class="stab" style="opacity:.4">Simulador</div>
+      </div>
+
+      <div class="be-full">
+        <div class="be-inputs">
+          <div class="input-group">
+            <div class="input-label">Aluguel</div>
+            <div class="input-val">R$ <input value="3.000" type="text"/></div>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Salários + Encargos</div>
+            <div class="input-val">R$ <input value="18.000" type="text"/></div>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Pró-labore do Dono</div>
+            <div class="input-val">R$ <input value="8.000" type="text"/></div>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Contador + Sistema</div>
+            <div class="input-val">R$ <input value="1.200" type="text"/></div>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Energia + Telefone</div>
+            <div class="input-val">R$ <input value="1.800" type="text"/></div>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Marketing + Outros fixos</div>
+            <div class="input-val">R$ <input value="2.000" type="text"/></div>
+          </div>
+          <div class="input-group" style="border-color:rgba(255,215,64,.3)">
+            <div class="input-label">% Custos Variáveis (médio)</div>
+            <div class="input-val"><input value="35" type="text"/> %</div>
+          </div>
+          <div class="input-group" style="border-color:rgba(255,215,64,.3)">
+            <div class="input-label">% Impostos (alíquota)</div>
+            <div class="input-val"><input value="6" type="text"/> %</div>
+          </div>
+        </div>
+
+        <div class="be-result-box">
+          <div>
+            <div class="be-result-label">Você precisa faturar pelo menos:</div>
+            <div class="be-result-val">R$ 124.615 / mês</div>
+            <div style="font-size:12px; color:var(--muted2); margin-top:4px;">Para cobrir todos os custos e não ter prejuízo</div>
+          </div>
+          <div style="text-align:center; background:rgba(0,230,118,.08); border:1px solid rgba(0,230,118,.2); border-radius:12px; padding:16px 24px;">
+            <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px;">Status atual</div>
+            <div style="font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:var(--green)">87%</div>
+            <div style="font-size:12px; color:var(--muted2); margin-top:2px;">do PE atingido</div>
+          </div>
+        </div>
+
+        <div class="be-breakdown">
+          <div class="be-bb-item">
+            <div class="be-bb-val">R$ 34k</div>
+            <div class="be-bb-lbl">Fixos totais</div>
+          </div>
+          <div class="be-bb-item">
+            <div class="be-bb-val red">35%</div>
+            <div class="be-bb-lbl">Variáveis</div>
+          </div>
+          <div class="be-bb-item">
+            <div class="be-bb-val yellow">6%</div>
+            <div class="be-bb-lbl">Impostos</div>
+          </div>
+          <div class="be-bb-item">
+            <div class="be-bb-val green">59%</div>
+            <div class="be-bb-lbl">Margem contrib.</div>
+          </div>
+          <div class="be-bb-item" style="border-color:rgba(0,230,118,.2)">
+            <div class="be-bb-val green">R$ 124,6k</div>
+            <div class="be-bb-lbl">Breakeven</div>
+          </div>
+        </div>
+
+        <div class="be-alert" style="margin-top:16px; background:rgba(68,138,255,.07); border-color:rgba(68,138,255,.2); color:var(--blue);">
+          💡 <strong>Dica:</strong> Se você reduzir R$ 5.000 em custos fixos, seu ponto de equilíbrio cai para R$ 115.000 — e sua margem sobe de 5,8% para 12%.
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ SCREEN: CASH FLOW ═══════ -->
+    <div id="screen-cashflow" class="screen">
+      <div class="topbar" style="padding-bottom:0">
+        <div class="topbar-left">
+          <h1>Fluxo de Caixa</h1>
+          <p>Controle simples de tudo que entrou e saiu — em linguagem de oficina</p>
+        </div>
+        <div class="topbar-right">
+          <div style="display:flex; background:var(--surface); border:1px solid var(--border); border-radius:8px; overflow:hidden; font-size:12px; font-weight:600;">
+            <div style="padding:8px 14px; background:var(--green); color:#000; cursor:pointer;">Caixa Real</div>
+            <div style="padding:8px 14px; color:var(--muted); cursor:pointer;">Faturamento</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen-tabs">
+        <div class="stab active">Lançamentos</div>
+        <div class="stab" style="opacity:.4">D+30 / 60 / 90</div>
+        <div class="stab" style="opacity:.4">Relatório</div>
+      </div>
+
+      <div class="cf-full">
+        <!-- Summary strip -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; margin-bottom:20px;">
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
+            <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px;">Entradas Maio</div>
+            <div style="font-family:'Syne',sans-serif; font-size:18px; font-weight:700; color:var(--green)">R$ 142.175</div>
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
+            <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px;">Saídas Maio</div>
+            <div style="font-family:'Syne',sans-serif; font-size:18px; font-weight:700; color:var(--red)">R$ 133.922</div>
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
+            <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px;">Saldo</div>
+            <div style="font-family:'Syne',sans-serif; font-size:18px; font-weight:700; color:var(--blue)">R$ 8.253</div>
+          </div>
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
+            <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px;">A receber (D+30)</div>
+            <div style="font-family:'Syne',sans-serif; font-size:18px; font-weight:700; color:var(--yellow)">R$ 28.400</div>
+          </div>
+        </div>
+
+        <!-- timeline -->
+        <div class="cf-timeline">
+          <div class="cf-tl-item">
+            <div class="cf-tl-date"><div class="day">06</div><div class="mon">mai</div></div>
+            <div class="cf-tl-divider"></div>
+            <div class="cf-tl-info">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
+                <div class="cf-item-name">Troca de câmbio automático — Honda Civic</div>
+                <div class="cf-tl-badge badge-in">ENTRADA</div>
+              </div>
+              <div class="cf-tl-cat">Serviço · Pix · À vista</div>
+            </div>
+            <div class="cf-tl-amount green">+R$ 2.800</div>
+          </div>
+
+          <div class="cf-tl-item">
+            <div class="cf-tl-date"><div class="day">05</div><div class="mon">mai</div></div>
+            <div class="cf-tl-divider"></div>
+            <div class="cf-tl-info">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
+                <div class="cf-item-name">Aluguel do galpão — Maio/25</div>
+                <div class="cf-tl-badge badge-out">SAÍDA</div>
+              </div>
+              <div class="cf-tl-cat">Despesa Fixa · Débito automático</div>
+            </div>
+            <div class="cf-tl-amount red">−R$ 3.000</div>
+          </div>
+
+          <div class="cf-tl-item" style="border:1px solid rgba(255,215,64,.25); background:rgba(255,215,64,.03)">
+            <div class="cf-tl-date"><div class="day" style="color:var(--yellow)">04</div><div class="mon">mai</div></div>
+            <div class="cf-tl-divider"></div>
+            <div class="cf-tl-info">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
+                <div class="cf-item-name">Revisão completa + Freios — Ford Ka</div>
+                <div class="cf-tl-badge" style="background:rgba(255,215,64,.12); color:var(--yellow)">AGUARDANDO</div>
+              </div>
+              <div class="cf-tl-cat">Serviço · Cartão crédito 2x · Entra em Jun/Jul</div>
+            </div>
+            <div class="cf-tl-amount yellow">R$ 890 →</div>
+          </div>
+
+          <div class="cf-tl-item">
+            <div class="cf-tl-date"><div class="day">03</div><div class="mon">mai</div></div>
+            <div class="cf-tl-divider"></div>
+            <div class="cf-tl-info">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
+                <div class="cf-item-name">AutoPeças Sul — Reposição de estoque</div>
+                <div class="cf-tl-badge badge-out">SAÍDA</div>
+              </div>
+              <div class="cf-tl-cat">Fornecedor · Boleto 30 dias · Vence 02 Jun</div>
+            </div>
+            <div class="cf-tl-amount red">−R$ 4.200</div>
+          </div>
+
+          <div class="cf-tl-item">
+            <div class="cf-tl-date"><div class="day">02</div><div class="mon">mai</div></div>
+            <div class="cf-tl-divider"></div>
+            <div class="cf-tl-info">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
+                <div class="cf-item-name">Suspensão + alinhamento — Toyota Corolla</div>
+                <div class="cf-tl-badge badge-in">ENTRADA</div>
+              </div>
+              <div class="cf-tl-cat">Serviço · Pix · À vista</div>
+            </div>
+            <div class="cf-tl-amount green">+R$ 1.450</div>
+          </div>
+
+          <div class="cf-tl-item">
+            <div class="cf-tl-date"><div class="day">01</div><div class="mon">mai</div></div>
+            <div class="cf-tl-divider"></div>
+            <div class="cf-tl-info">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:3px;">
+                <div class="cf-item-name">Folha de pagamento — 4 funcionários</div>
+                <div class="cf-tl-badge badge-out">SAÍDA</div>
+              </div>
+              <div class="cf-tl-cat">Despesa Fixa · Mensal</div>
+            </div>
+            <div class="cf-tl-amount red">−R$ 14.300</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FAB -->
+<div class="fab" onclick="alert('+ Novo Lançamento')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+</div>
+
+<script>
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const idx = {dashboard:0, breakeven:1, cashflow:2}[name];
+  document.querySelectorAll('.nav-item')[idx + 1].classList.add('active');
+}
+
+// Comp tabs
+document.querySelectorAll('.comp-tab').forEach((tab, i) => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.comp-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+
+// Animate BE bar on load
+setTimeout(() => {
+  const fill = document.querySelector('.be-bar-fill');
+  if (fill) { fill.style.width = '0'; setTimeout(() => fill.style.width = '87%', 100); }
+}, 300);
+</script>
+</body>
+</html>
